@@ -2,32 +2,35 @@ class Solution {
 public:
     int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int k) {
         vector<vector<vector<int>>>adj(n);
-        for(auto x:flights){
+        vector<int>visited(n,INT_MAX);
+        for (auto x:flights){
             adj[x[0]].push_back({x[1],x[2]});
         }
-        vector<pair<int,int>>visited(n,{INT_MAX,k+1});
-        queue<pair<int,vector<int>>>q;
-        q.push({0,{src,-1}});
-        visited[src]={0,0};
-        while(!q.empty()){
-            auto cost =q.front().first;
-            auto from=q.front().second[0];
-            auto nv=q.front().second[1];
-            q.pop();
-            if(from==dst)continue;
-            if(nv==k){
-                continue;
-            }
-            for(auto x:adj[from]){
-                int to=x[0];
-                int fees=x[1]+cost;
-                if(visited[to].first>fees || visited[to].second>nv+1){
-                    visited[to]={min(visited[to].first,fees),min(visited[to].second,nv+1)};
-                    q.push({fees,{to,nv+1}});
+        int ans=INT_MAX;
+        queue<vector<int>>q;
+        q.push({src,0});
+        while(k>=0){
+            k--;
+            int s=q.size();
+            for(int i=0;i<s;i++){
+                auto from=q.front()[0];
+                auto b=q.front()[1];
+                q.pop();
+                for(auto ele :adj[from] ){
+                    auto to=ele[0];
+                    auto price=ele[1];
+                    int cost=price+b;
+                    if(visited[to]<cost)continue;
+                    visited[to]=cost;
+                    q.push({to,cost});
+                    if(to==dst){
+                        ans=min(ans,cost);
+                    }
                 }
             }
         }
-        if(visited[dst].first==INT_MAX)return -1;
-        return visited[dst].first;
+        if(visited[dst]==INT_MAX)return -1;
+        return visited[dst];
+
     }
 };
