@@ -4,29 +4,31 @@ public:
         int n=h.size();
         int m=h[0].size();
         vector<vector<int>>visited(n,vector<int>(m,INT_MAX));
-        vector<int>row{0,0,1,-1};
-        vector<int>col{1,-1,0,0};
-        priority_queue<pair<int,pair<int,int>>,vector<pair<int,pair<int,int>>>,greater<pair<int,pair<int,int>>>>q;
+        priority_queue<pair<int,vector<int>>
+        ,vector<pair<int,vector<int>>>,
+        greater<pair<int,vector<int>>>>q;
         q.push({0,{0,0}});
         visited[0][0]=0;
+        vector<int>row{1,-1,0,0};
+        vector<int>col{0,0,-1,1};
         while(!q.empty()){
-            auto a=q.top();
+            auto temp=q.top();
             q.pop();
-            int val=a.first;
-            int x=a.second.first;
-            int y=a.second.second;
+            int cost=temp.first;
+            int a=temp.second[0];
+            int b=temp.second[1];
+            if(a==n-1 && b==m-1)return cost;
+            if(cost>visited[a][b])continue;
             for(int i=0;i<4;i++){
-                int l=x+row[i];
-                int r=y+col[i];
-                if(l>=0 && r>=0 && l<n && r<m){
-                    int data=max(val,abs(h[x][y]-h[l][r]));
-                    if(visited[l][r]>data){
-                        q.push({data,{l,r}});
-                        visited[l][r]=data;
-                    }
+                int x=a+row[i],y=b+col[i];
+                if(x>=0 && y>=0 && x<n && y<m){
+                    int c=max(cost,abs(h[a][b]-h[x][y]));
+                    if(visited[x][y]<=c)continue;
+                    visited[x][y]=c;
+                    q.push({c,{x,y}});
                 }
             }
         }
-        return visited[n-1][m-1];
+        return -1;
     }
 };
