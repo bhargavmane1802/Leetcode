@@ -1,34 +1,35 @@
 class Solution {
 public:
-    void dfs(vector<vector<int>>&ans,vector<vector<int>>&adj,int curr,int p,
-    vector<int>&start,int t){
-        for(auto x:adj[curr]){
-            if(x==p)continue;
-            if(start[x]!=-1){
-                start[curr]=min(start[curr],start[x]);
+    void dfs(vector<int>&visited,vector<vector<int>>&ans,vector<vector<int>>&adj,int curr,int p,int t){
+        for(auto to:adj[curr]){
+            if(to==p)continue;
+            if(visited[to]==-1){
+                visited[to]=t+1;
+                dfs(visited,ans,adj,to,curr,t+1);
+                if(visited[to]<t+1){
+                    visited[curr]=min(visited[curr],visited[to]);
+                }
+                else{
+                    ans.push_back({curr,to});
+                }
             }
             else{
-                start[x]=t;
-                dfs(ans,adj,x,curr,start,t+1);
-                if(start[x]<t){
-                    start[curr]=min(start[curr],start[x]);
-                }
-                else {
-                    ans.push_back({x,curr});
-                }
-            }  
+                visited[curr]=min(visited[curr],visited[to]);
+            }
         }
     }
-    vector<vector<int>> criticalConnections(int n, vector<vector<int>>& con) {
-        vector<vector<int>>ans;
+    vector<vector<int>> criticalConnections(int n, vector<vector<int>>& conn) {
         vector<vector<int>>adj(n);
-        vector<int>start(n,-1);
-        for(auto x:con){
+        vector<int>visited(n,-1);
+        vector<vector<int>>ans;
+        for(auto x:conn){
             adj[x[0]].push_back(x[1]);
             adj[x[1]].push_back(x[0]);
         }
-        start[0]=0;
-        dfs(ans,adj,0,0,start,1);
+        for(int i=0;i<n;i++){
+            visited[i]=0;
+            dfs(visited,ans,adj,i,i,0);
+        }
         return ans;
     }
 };
